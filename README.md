@@ -71,6 +71,8 @@ Example files are included:
 
 ## Vercel Client Deploy
 
+Recommended:
+
 1. Create a new Vercel project using the `client` folder as the root directory.
 2. Set the environment variable:
 
@@ -78,13 +80,18 @@ Example files are included:
 NEXT_PUBLIC_SERVER_URL=https://your-railway-server.up.railway.app
 ```
 
-3. Build command:
+3. Framework preset: `Next.js`
+4. Build command:
 
 ```bash
 npm run build
 ```
 
-4. Output is handled by Next.js automatically.
+5. Output directory: `.next`
+
+If Vercel deploys from the repository root instead, the root `vercel.json` builds `client` and uses `client/.next` as the output directory.
+
+If you see `No Output Directory named "public" found`, remove `public` from Vercel Project Settings or let the included `vercel.json` override it. This is a Next.js app, so the build output is `.next`, not `public`.
 
 ## Railway Server Deploy
 
