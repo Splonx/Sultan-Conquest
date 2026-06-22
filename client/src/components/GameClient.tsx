@@ -58,7 +58,8 @@ type GameState = {
 
 type Screen = "home" | "lobby" | "game";
 
-const SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL ?? "http://localhost:4000";
+const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL;
+const missingSocketUrl = !SOCKET_URL;
 
 const abilityMeta: Array<{ key: AbilityKey; hotkey: string; label: string }> = [
   { key: "sand", hotkey: "Q", label: "Sand Burst" },
@@ -73,7 +74,7 @@ export function GameClient() {
   const [roomInput, setRoomInput] = useState("");
   const [playerId, setPlayerId] = useState("");
   const [state, setState] = useState<GameState | null>(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(missingSocketUrl ? "NEXT_PUBLIC_SOCKET_URL is missing." : "");
   const [connected, setConnected] = useState(false);
   const socketRef = useRef<Socket | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -88,7 +89,11 @@ export function GameClient() {
   const winner = state?.winnerId ? state.players.find((player) => player.id === state.winnerId) : null;
 
   useEffect(() => {
-    const socket = io(SERVER_URL, { transports: ["websocket", "polling"] });
+    if (!SOCKET_URL) {
+      return;
+    }
+
+    const socket = io(SOCKET_URL, { transports: ["websocket", "polling"] });
     socketRef.current = socket;
 
     socket.on("connect", () => setConnected(true));
@@ -221,10 +226,10 @@ export function GameClient() {
             </label>
 
             <div className="actions">
-              <button className="primary" disabled={!connected} onClick={createRoom}>
+              <button className="primary" disabled={!connected || missingSocketUrl} onClick={createRoom}>
                 Create Room
               </button>
-              <button className="secondary" disabled={!connected || roomInput.trim().length < 5} onClick={joinRoom}>
+              <button className="secondary" disabled={!connected || missingSocketUrl || roomInput.trim().length < 5} onClick={joinRoom}>
                 Join Room
               </button>
             </div>

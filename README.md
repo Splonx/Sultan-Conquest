@@ -1,6 +1,6 @@
 # Sultan's Conquest Online V1
 
-Simple browser multiplayer arena game:
+Simple multiplayer browser arena game:
 
 - create a room
 - share the code
@@ -8,27 +8,63 @@ Simple browser multiplayer arena game:
 - play immediately
 - no account, no login, no database
 
-## Stack
+## Project Structure
 
-- Client: Next.js, TypeScript, HTML5 Canvas, Socket.IO client
-- Server: Node.js, Express, Socket.IO
-- Deploy: client on Vercel, server on Railway
+```text
+client/  Next.js + TypeScript + HTML5 Canvas
+server/  Node.js + Express + Socket.IO
+```
 
-## Local Dev
+The real frontend is `client`. It is a Next.js app, not Vite.
 
-From the project root:
+Minimum Next.js files:
+
+- `client/app/page.tsx`
+- `client/app/layout.tsx`
+- `client/package.json`
+- `client/next.config.js`
+- `client/tsconfig.json`
+
+## Local Setup
+
+Start the realtime server:
 
 ```bash
+cd server
 npm install
 npm run dev
 ```
 
-This starts:
+In another terminal, start the Next.js client:
+
+```bash
+cd client
+npm install
+npm run dev
+```
+
+Local URLs:
 
 - server: `http://localhost:4000`
 - client: `http://localhost:3000`
 
-Open two browser windows at `http://localhost:3000`, create a room in one window, then join with the room code in the other.
+Create `client/.env.local` for local play:
+
+```bash
+NEXT_PUBLIC_SOCKET_URL=http://localhost:4000
+```
+
+Server environment:
+
+```bash
+PORT=4000
+CLIENT_ORIGIN=http://localhost:3000
+```
+
+Example files:
+
+- `client/.env.local.example`
+- `server/.env.example`
 
 ## Controls
 
@@ -49,78 +85,52 @@ Open two browser windows at `http://localhost:3000`, create a room in one window
 - first player to 10 kills wins
 - simple collision against rocks, ruins, palms, and arena borders
 
-## Environment
+## Vercel Deploy
 
-Client:
+Use these Vercel Project Settings:
+
+- Root Directory: `client`
+- Framework Preset: `Next.js`
+- Install Command: `npm install`
+- Build Command: `npm run build`
+- Output Directory: `.next`
+
+Environment variable:
 
 ```bash
-NEXT_PUBLIC_SERVER_URL=http://localhost:4000
+NEXT_PUBLIC_SOCKET_URL=https://your-railway-server.up.railway.app
 ```
 
-Server:
+Important: if Vercel says `No Next.js version detected`, the project root is wrong. Set Root Directory to `client`, because `next`, `react`, and `react-dom` are in `client/package.json`.
+
+Important: if Vercel says `No Output Directory named "public" found`, remove `public` from Output Directory and use `.next`.
+
+The root `vercel.json` is only a fallback for repository-root deployments. The recommended setup is still Root Directory `client`.
+
+## Railway Deploy
+
+Use these Railway settings:
+
+- Root Directory: `server`
+- Build Command: `npm run build`
+- Start Command: `npm start`
+
+Environment variables:
 
 ```bash
-PORT=4000
-CLIENT_ORIGIN=http://localhost:3000
-```
-
-Example files are included:
-
-- `client/.env.local.example`
-- `server/.env.example`
-
-## Vercel Client Deploy
-
-Recommended:
-
-1. Create a new Vercel project using the `client` folder as the root directory.
-2. Set the environment variable:
-
-```bash
-NEXT_PUBLIC_SERVER_URL=https://your-railway-server.up.railway.app
-```
-
-3. Framework preset: `Next.js`
-4. Build command:
-
-```bash
-npm run build
-```
-
-5. Output directory: `.next`
-
-If Vercel deploys from the repository root instead, the root `vercel.json` builds `client` and uses `client/.next` as the output directory.
-
-If you see `No Output Directory named "public" found`, remove `public` from Vercel Project Settings or let the included `vercel.json` override it. This is a Next.js app, so the build output is `.next`, not `public`.
-
-## Railway Server Deploy
-
-1. Create a new Railway project using the `server` folder as the root directory.
-2. Set environment variables:
-
-```bash
-PORT=4000
 CLIENT_ORIGIN=https://your-vercel-client.vercel.app
 ```
 
-3. Build command:
+Railway usually provides `PORT` automatically. If not, set:
 
 ```bash
-npm run build
+PORT=4000
 ```
-
-4. Start command:
-
-```bash
-npm start
-```
-
-Railway may provide `PORT` automatically. If it does, keep using Railway's provided value.
 
 ## Manual Test Checklist
 
-1. Run `npm install`
-2. Run `npm run dev`
+1. Start the server with `cd server && npm install && npm run dev`
+2. Start the client with `cd client && npm install && npm run dev`
 3. Open two browsers at `http://localhost:3000`
 4. Create a room
 5. Join with the room code
@@ -128,6 +138,7 @@ Railway may provide `PORT` automatically. If it does, keep using Railway's provi
 7. Shoot with `S`
 8. Heal with `W`
 9. Dash with `E`
-10. Kill a player
-11. Confirm score increases
-12. Confirm victory at 10 kills
+10. Use sand burst with `Q`
+11. Kill a player
+12. Confirm score increases
+13. Confirm victory at 10 kills
